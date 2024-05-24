@@ -62,13 +62,14 @@ def calculate_expected_gain(player_total, dealer_card, dealer_hand_probabilities
     return expected_gain
 
 
-def calculate_expected_gain_on_hit(dealer_card, player_cards, dealer_hand_probabilities):
+def calculate_expected_gain_on_hit(dealer_card, player_total, is_soft, dealer_hand_probabilities):
     """
-    Calculate the expected gain for a player deciding to hit another card based on the dealer's upcard. This function simulates the player drawing one more card and calculates the expected gain for each possible new hand total.
+    Calculate the expected gain for a player deciding to hit another card based on the dealer's upcard and whether the hand is soft. This function simulates the player drawing one more card and calculates the expected gain for each possible new hand total.
 
     Parameters:
         dealer_card (str): The dealer's upcard, which influences the dealer's outcome probabilities.
-        player_cards (list): List of integers representing the player's current cards.
+        player_total (int): The total value of the player's cards.
+        is_soft (bool): True if the player's hand is soft (contains an Ace counted as 11), otherwise False.
         dealer_hand_probabilities (dict): A dictionary mapping dealer upcards to outcome probabilities.
 
     Returns:
@@ -79,11 +80,11 @@ def calculate_expected_gain_on_hit(dealer_card, player_cards, dealer_hand_probab
 
     # Calculate probabilities for new hand totals after hitting
     for card in range(1, 11):  # Assuming 1 is Ace, which can be 1 or 11
-        new_total = sum(player_cards) + card
-        if card == 1:  # Handle Ace as 1 or 11
-            alternative_total = sum(player_cards) + 11
-            if alternative_total <= 21:
-                new_total = alternative_total
+        if card == 1 and is_soft:  # Handle Ace differently if the hand is already soft
+            new_total = player_total + 1  # Ace as 1 since adding 11 would bust
+        else:
+            new_total = player_total + \
+                (11 if card == 1 and player_total <= 10 else card)
 
         if new_total > 21:
             continue  # This will lead to a bust, so ignore these cases for now
@@ -102,11 +103,12 @@ def calculate_expected_gain_on_hit(dealer_card, player_cards, dealer_hand_probab
     return expected_gain
 
 
-# Example usage: Player has cards [5, 3], dealer shows '7'
+# Example usage: Player has a total of 12, no Ace (soft hand would be irrelevant here), dealer shows '2'
 dealer_upcard = '2'
-player_cards = [10, 2]
+player_total = 12
+is_soft = False
 print("Expected gain if player hits:", calculate_expected_gain_on_hit(
-    dealer_upcard, player_cards, dealer_hand_probabilities))
+    dealer_upcard, player_total, is_soft, dealer_hand_probabilities))
 
 
 # Example usage:
