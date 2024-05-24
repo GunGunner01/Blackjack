@@ -137,12 +137,12 @@ def best_player_action(player_total, is_soft, dealer_card, dealer_hand_probabili
 
 
 # Example usage: Player has a total of 11, soft hand (could be an Ace used as 1 or 11), dealer shows '6'
-dealer_upcard = '2'
-player_total = 12
-is_soft = False
-action = best_player_action(player_total, is_soft,
-                            dealer_upcard, dealer_hand_probabilities)
-print(f"The best action for the player is to: {action.name}")
+# dealer_upcard = '2'
+# player_total = 12
+# is_soft = False
+# action = best_player_action(player_total, is_soft,
+#                             dealer_upcard, dealer_hand_probabilities)
+# print(f"The best action for the player is to: {action.name}")
 
 # # Example usage: Player has a total of 12, no Ace (soft hand would be irrelevant here), dealer shows '2'
 # dealer_upcard = '2'
@@ -161,3 +161,27 @@ print(f"The best action for the player is to: {action.name}")
 # Example of how to access the probability of busting when the first card is an Ace
 # print("Probability of busting with an Ace:",
 #       dealer_hand_probabilities['A']['Bust'])
+
+
+# ----------------------------------------------------------------------------------------------
+# ----------------------------------------------------------------------------------------------
+
+
+# Initialize the table
+player_totals = list(range(5, 22))  # Player totals from 5 to 21
+dealer_upcards = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'A']
+action_table = [['' for _ in dealer_upcards] for _ in player_totals]
+
+# Populate the table
+for i, player_total in enumerate(player_totals):
+    for j, dealer_card in enumerate(dealer_upcards):
+        # Consider soft only if it's exactly 11 (for simplification)
+        is_soft = (player_total == 11)
+        action = best_player_action(
+            player_total, is_soft, dealer_card, dealer_hand_probabilities)
+        action_table[i][j] = action.name
+
+# Print the filled table
+print("    " + "\t".join(dealer_upcards))
+for total, row in zip(player_totals, action_table):
+    print(f"{total}\t" + "\t".join(row))
