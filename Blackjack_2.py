@@ -1,4 +1,5 @@
 # Initialize the data for the dealer's hand probabilities
+from enum import Enum, auto
 dealer_hand_probabilities = {
     '2': {'Bust': 0.3535, '17': 0.1398, '18': 0.1349, '19': 0.1296, '20': 0.1240, '21': 0.1181, 'Blackjack': 0.0000},
     '3': {'Bust': 0.3739, '17': 0.1351, '18': 0.1305, '19': 0.1254, '20': 0.1203, '21': 0.1147, 'Blackjack': 0.0000},
@@ -12,9 +13,11 @@ dealer_hand_probabilities = {
     'A': {'Bust': 0.1733, '17': 0.1192, '18': 0.1190, '19': 0.1193, '20': 0.1192, '21': 0.0422, 'Blackjack': 0.3078}
 }
 
-# Example of how to access the probability of busting when the first card is an Ace
-# print("Probability of busting with an Ace:",
-#       dealer_hand_probabilities['A']['Bust'])
+
+class PlayerAction(Enum):
+    STAND = auto()
+    HIT = auto()
+    DOUBLE = auto()
 
 
 def calculate_expected_gain(player_total, dealer_card, dealer_hand_probabilities):
@@ -103,16 +106,58 @@ def calculate_expected_gain_on_hit(dealer_card, player_total, is_soft, dealer_ha
     return expected_gain
 
 
-# Example usage: Player has a total of 12, no Ace (soft hand would be irrelevant here), dealer shows '2'
+def best_player_action(player_total, is_soft, dealer_card, dealer_hand_probabilities):
+    """
+    Determine the best player action (Stand, Hit, or Double) based on the expected gains for each action.
+
+    Parameters:
+        player_total (int): The total value of the player's cards.
+        is_soft (bool): True if the player's hand is soft (contains an Ace counted as 11), otherwise False.
+        dealer_card (str): The dealer's upcard, which influences the dealer's outcome probabilities.
+
+    Returns:
+        PlayerAction: The recommended player action based on the calculated expected gains.
+    """
+    # Calculate the expected gain from standing
+    expected_gain_stand = calculate_expected_gain(
+        player_total, dealer_card, dealer_hand_probabilities)
+
+    # Calculate the expected gain from hitting
+    expected_gain_hit = calculate_expected_gain_on_hit(
+        dealer_card, player_total, is_soft, dealer_hand_probabilities)
+
+    # Determine the best action
+    if expected_gain_hit > expected_gain_stand:
+        if expected_gain_hit > 1:
+            return PlayerAction.DOUBLE
+        else:
+            return PlayerAction.HIT
+    else:
+        return PlayerAction.STAND
+
+
+# Example usage: Player has a total of 11, soft hand (could be an Ace used as 1 or 11), dealer shows '6'
 dealer_upcard = '2'
 player_total = 12
 is_soft = False
-print("Expected gain if player hits:", calculate_expected_gain_on_hit(
-    dealer_upcard, player_total, is_soft, dealer_hand_probabilities))
+action = best_player_action(player_total, is_soft,
+                            dealer_upcard, dealer_hand_probabilities)
+print(f"The best action for the player is to: {action.name}")
 
+# # Example usage: Player has a total of 12, no Ace (soft hand would be irrelevant here), dealer shows '2'
+# dealer_upcard = '2'
+# player_total = 12
+# is_soft = False
+# print("Expected gain if player hits:", calculate_expected_gain_on_hit(
+#     dealer_upcard, player_total, is_soft, dealer_hand_probabilities))
 
 # Example usage:
 # player_hand = 12
 # dealer_upcard = '2'
 # print("Expected gain for player's hand of {} against dealer's {}:".format(player_hand, dealer_upcard),
 #       calculate_expected_gain(player_hand, dealer_upcard, dealer_hand_probabilities))
+
+
+# Example of how to access the probability of busting when the first card is an Ace
+# print("Probability of busting with an Ace:",
+#       dealer_hand_probabilities['A']['Bust'])
