@@ -1,7 +1,7 @@
 import numpy as np
 
-# SIMULATIONS_PER_CARD = 1000000
-SIMULATIONS_PER_CARD = 100
+# SIMULATIONS_PER_CARD = 10000000  # approx 25 mins on "good" pc
+SIMULATIONS_PER_CARD = 100  # for quick test purposes
 
 BUST = "BUST"
 BLACKJACK = "BLACKJACK"
