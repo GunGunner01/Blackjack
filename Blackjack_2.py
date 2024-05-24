@@ -62,8 +62,55 @@ def calculate_expected_gain(player_total, dealer_card, dealer_hand_probabilities
     return expected_gain
 
 
-# Example usage:
-player_hand = 12
+def calculate_expected_gain_on_hit(dealer_card, player_cards, dealer_hand_probabilities):
+    """
+    Calculate the expected gain for a player deciding to hit another card based on the dealer's upcard. This function simulates the player drawing one more card and calculates the expected gain for each possible new hand total.
+
+    Parameters:
+        dealer_card (str): The dealer's upcard, which influences the dealer's outcome probabilities.
+        player_cards (list): List of integers representing the player's current cards.
+        dealer_hand_probabilities (dict): A dictionary mapping dealer upcards to outcome probabilities.
+
+    Returns:
+        float: The expected gain for the player after hitting one more card, with payouts being 2 for a win, 1 for a standoff, and 0 for a loss.
+    """
+    new_hand_probabilities = {}
+    expected_gain = 0
+
+    # Calculate probabilities for new hand totals after hitting
+    for card in range(1, 11):  # Assuming 1 is Ace, which can be 1 or 11
+        new_total = sum(player_cards) + card
+        if card == 1:  # Handle Ace as 1 or 11
+            alternative_total = sum(player_cards) + 11
+            if alternative_total <= 21:
+                new_total = alternative_total
+
+        if new_total > 21:
+            continue  # This will lead to a bust, so ignore these cases for now
+
+        if new_total not in new_hand_probabilities:
+            new_hand_probabilities[new_total] = 0
+        new_hand_probabilities[new_total] += 1 / \
+            13  # Probability of drawing any card
+
+    # Calculate expected gain for each possible new hand total
+    for total, probability in new_hand_probabilities.items():
+        gain = calculate_expected_gain(
+            total, dealer_card, dealer_hand_probabilities)
+        expected_gain += gain * probability
+
+    return expected_gain
+
+
+# Example usage: Player has cards [5, 3], dealer shows '7'
 dealer_upcard = '2'
-print("Expected gain for player's hand of {} against dealer's {}:".format(player_hand, dealer_upcard),
-      calculate_expected_gain(player_hand, dealer_upcard, dealer_hand_probabilities))
+player_cards = [10, 2]
+print("Expected gain if player hits:", calculate_expected_gain_on_hit(
+    dealer_upcard, player_cards, dealer_hand_probabilities))
+
+
+# Example usage:
+# player_hand = 12
+# dealer_upcard = '2'
+# print("Expected gain for player's hand of {} against dealer's {}:".format(player_hand, dealer_upcard),
+#       calculate_expected_gain(player_hand, dealer_upcard, dealer_hand_probabilities))
