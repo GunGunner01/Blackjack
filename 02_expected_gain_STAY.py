@@ -17,20 +17,15 @@ def calculate_profit(player_hand, dealer_card):
     outcomes = dealer_hand_probabilities[dealer_card]
     result = 0.0
 
-    # Check the type of player_hand and convert appropriately
-    if isinstance(player_hand, str):
-        if player_hand == 'BlackJ':
-            player_value = 21
-        elif player_hand.isdigit():
-            player_value = int(player_hand)
-    else:
-        player_value = player_hand  # player_hand is already an integer
+    player_value = 100 if player_hand == 'BlackJ' else int(
+        player_hand)
 
     # Loop through dealer outcomes and calculate profit
     for outcome, probability in outcomes.items():
-        dealer_total = int(outcome) if outcome.isdigit() else 0
+        dealer_total = 0 if outcome == 'Bust' else 100 if outcome == 'BlackJ' else int(
+            outcome)
 
-        if outcome == 'Bust' or dealer_total < player_value:
+        if dealer_total < player_value:
             result += probability  # Player wins
         elif dealer_total > player_value:
             result -= probability  # Player loses
@@ -46,12 +41,7 @@ gain_table = [['' for _ in dealer_upcards] for _ in player_hands]
 # Populate the table
 for i, player_hand in enumerate(player_hands):
     for j, dealer_card in enumerate(dealer_upcards):
-        if player_hand == '<=16':
-            # Calculate profit for each value from 5 to 16 and take the average
-            profit = sum(calculate_profit(total, dealer_card)
-                         for total in range(5, 17)) / 12
-        else:
-            profit = calculate_profit(player_hand, dealer_card)
+        profit = calculate_profit(player_hand, dealer_card)
         gain_table[i][j] = f"{profit:.4f}"
 
 # Print the filled table with adjusted header
