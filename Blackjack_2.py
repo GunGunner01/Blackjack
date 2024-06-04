@@ -106,9 +106,9 @@ def calculate_expected_gain_on_hit(dealer_card, player_total, is_soft, dealer_ha
     return expected_gain
 
 
-def best_player_action(player_total, is_soft, dealer_card, dealer_hand_probabilities):
+def determine_hit_or_stand(player_total, is_soft, dealer_card, dealer_hand_probabilities):
     """
-    Determine the best player action (Stand, Hit, or Double) based on the expected gains for each action.
+    Determine the best player action (Stand or Hit) based on the expected gains for each action.
 
     Parameters:
         player_total (int): The total value of the player's cards.
@@ -118,6 +118,11 @@ def best_player_action(player_total, is_soft, dealer_card, dealer_hand_probabili
     Returns:
         PlayerAction: The recommended player action based on the calculated expected gains.
     """
+    # TODO is_soft problem
+    # If hitting does not lead to a Bust, always hit
+    if player_total <= 11:
+        return PlayerAction.HIT
+
     # Calculate the expected gain from standing
     expected_gain_stand = calculate_expected_gain(
         player_total, dealer_card, dealer_hand_probabilities)
@@ -128,13 +133,9 @@ def best_player_action(player_total, is_soft, dealer_card, dealer_hand_probabili
 
     # Determine the best action
     if expected_gain_hit > expected_gain_stand:
-        if expected_gain_hit > 1:
-            return PlayerAction.DOUBLE
-        else:
-            return PlayerAction.HIT
+        return PlayerAction.HIT
     else:
         return PlayerAction.STAND
-
 
 # Example usage: Player has a total of 11, soft hand (could be an Ace used as 1 or 11), dealer shows '6'
 # dealer_upcard = '2'
@@ -177,7 +178,7 @@ for i, player_total in enumerate(player_totals):
     for j, dealer_card in enumerate(dealer_upcards):
         # Consider soft only if it's exactly 11 (for simplification)
         is_soft = (player_total == 11)
-        action = best_player_action(
+        action = determine_hit_or_stand(
             player_total, is_soft, dealer_card, dealer_hand_probabilities)
         action_table[i][j] = action.name
 
