@@ -25,7 +25,9 @@ def calculate_profit(player_hand, dealer_card):
         dealer_total = 0 if outcome == 'Bust' else 100 if outcome == 'BlackJ' else int(
             outcome)
 
-        if dealer_total < player_value:
+        if player_value == 100 and dealer_total < 100:
+            result += 1.5 * probability  # Player wins with Blackjack
+        elif dealer_total < player_value:
             result += probability  # Player wins
         elif dealer_total > player_value:
             result -= probability  # Player loses
