@@ -23,8 +23,6 @@ def calculate_profit(player_hand, dealer_card):
             player_value = 21
         elif player_hand.isdigit():
             player_value = int(player_hand)
-        else:
-            player_value = 16  # This handles the '<=16' case directly
     else:
         player_value = player_hand  # player_hand is already an integer
 
@@ -33,17 +31,15 @@ def calculate_profit(player_hand, dealer_card):
         dealer_total = int(outcome) if outcome.isdigit() else 0
 
         if outcome == 'Bust' or dealer_total < player_value:
-            result += 1 * probability  # Player wins
+            result += probability  # Player wins
         elif dealer_total > player_value:
-            result -= 1 * probability  # Player loses
-        else:
-            result += 0 * probability  # Push, no win or loss
+            result -= probability  # Player loses
 
     return result
 
 
 # Initialize the table with specific player hands
-player_hands = ['<=16', '17', '18', '19', '20', '21', 'BlackJ']
+player_hands = ['16', '17', '18', '19', '20', '21', 'BlackJ']
 dealer_upcards = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'A']
 gain_table = [['' for _ in dealer_upcards] for _ in player_hands]
 
@@ -58,7 +54,7 @@ for i, player_hand in enumerate(player_hands):
             profit = calculate_profit(player_hand, dealer_card)
         gain_table[i][j] = f"{profit:.4f}"
 
-# Print the filled table
-print("    " + "\t".join(dealer_upcards))
+# Print the filled table with adjusted header
+print("        " + "\t".join(dealer_upcards))
 for hand, row in zip(player_hands, gain_table):
     print(f"{hand}\t" + "\t".join(row))
