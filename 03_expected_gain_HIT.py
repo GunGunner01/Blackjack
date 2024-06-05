@@ -12,20 +12,22 @@ expected_gain_dealer_upcard_player_value = {
 }
 
 
-
 def main():
-    player_hands = ['11', '12', '13', '14', '15', '16', '17', '18', '19', '20']
+    player_hands = ['20', '19', '18', '17', '16', '15', '14', '13', '12', '11']
     dealer_upcards = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'A']
     gain_table = [['' for _ in dealer_upcards] for _ in player_hands]
-    
-    for i, player_hand in enumerate(player_hands):
-        for j, dealer_upcard in enumerate(dealer_upcards):
-            profit = 0
-            gain_table[i][j] = f"{profit:.4f}"
-    
+
+    current_value = 0
+
+    for j, dealer_upcard in enumerate(dealer_upcards):
+        for i, player_hand in enumerate(player_hands):
+            gain_table[i][j] = f"{current_value:.4f}"
+            current_value += 1
+
     print("        " + "\t".join(dealer_upcards))
     for hand, row in zip(player_hands, gain_table):
         print(f"{hand}\t" + "\t".join(row))
+
 
 if __name__ == "__main__":
     main()
