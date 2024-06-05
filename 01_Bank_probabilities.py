@@ -1,7 +1,7 @@
 import numpy as np
 
 # SIMULATIONS_PER_CARD = 10000000  # approx 25 mins on "good" pc
-SIMULATIONS_PER_CARD = 100  # for quick test purposes
+SIMULATIONS_PER_CARD = 1000  # for quick test purposes
 
 BUST = "BUST"
 BLACKJACK = "BLACKJACK"
@@ -16,6 +16,9 @@ def simulate_dealer_hand(first_card):
     cards = [first_card, draw_card()]
     if sum(cards) == 21:
         return BLACKJACK
+
+    if sum(cards) == 22:
+        cards = [11, 1]
 
     while sum(cards) < 17:
         card = draw_card()
