@@ -29,6 +29,7 @@ prob_cards = {
     2: 1/13, 3: 1/13, 4: 1/13, 5: 1/13, 6: 1/13, 7: 1/13, 8: 1/13, 9: 1/13, 10: 4/13, 1: 1/13
 }
 
+
 def calculate_ev(player_total, dealer_upcard):
     expected_value_hit = 0
     for card, card_prob in prob_cards.items():
@@ -44,14 +45,13 @@ def calculate_ev(player_total, dealer_upcard):
 
                 # If dealer has Blackjack we always lose (since non of the payer_total inputs is Blackjack)
                 elif dealer_end_value == 'BlackJ' or (dealer_end_value.isdigit() and int(dealer_end_value) > new_player_total):
-                    expected_value_hit -= card_prob * dealer_prob # Verlust
+                    expected_value_hit -= card_prob * dealer_prob  # Verlust
 
     return expected_value_hit
 
 
 def main():
-    # player_hands = ['20', '19', '18', '17', '16', '15', '14', '13', '12', '11']
-    player_hands = ['19', '18', '17', '16', '15', '14', '13', '12', '11']
+    player_hands = ['20', '19', '18', '17', '16', '15', '14', '13', '12', '11']
     dealer_upcards = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'A']
     gain_table = [['' for _ in dealer_upcards] for _ in player_hands]
 
