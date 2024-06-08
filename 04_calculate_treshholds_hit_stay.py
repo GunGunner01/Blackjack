@@ -7,8 +7,7 @@ def find_thresholds():
     for dealer_upcard in dealer_upcards:
         threshold = None
         for player_value in player_values:
-            mapped_player_value = player_value if int(player_value) > 16 else '16'
-            stay_value = expected_gain_dealer_upcard_player_value[dealer_upcard][mapped_player_value]
+            stay_value = expected_gain_dealer_upcard_player_value[dealer_upcard][player_value if int(player_value) > 16 else '16']
             hit_value = expected_gain_dealer_upcard_player_value_hit[dealer_upcard][player_value]
 
             if hit_value > stay_value:
