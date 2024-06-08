@@ -1,0 +1,6 @@
+{
+    "python.analysis.extraPaths": [
+        "./00_",
+        "./00_"
+    ]
+}
