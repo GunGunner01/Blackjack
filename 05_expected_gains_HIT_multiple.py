@@ -49,7 +49,7 @@ def main():
     counter = 0
 
     for j in range(len(dealer_upcards)):
-        for i in range(len(player_hands)-1, -1, -1):
+        for i in range(len(player_hands)):
             if (gain_table[i][j] == 0):
                 gain_table[i][j] = counter
                 # gain_table[i][j] = 0.1
