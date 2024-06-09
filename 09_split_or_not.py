@@ -5,18 +5,18 @@ prob_cards = {
 }
 
 # fmt: off
-# 12 stands for 2 aces, 20 for 2 10's ...
-player_hands = ['12', '20', '18', '16', '14', '12', '10', '8', '6', '4']
+# 22 stands for 2 aces, 20 for 2 10's ...
+player_hands = ['22', '20', '18', '16', '14', '12', '10', '8', '6', '4']
 dealer_upcards = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'A']
 
-gain_table = [[0]*10 for _ in range(10)]
+gain_table = [['']*10 for _ in range(10)]
 
 
-def calculate_ev(init_player_total_str, dealer_upcard_str):
+def calculate_ev_with_split_option(init_player_total_str, dealer_upcard_str):
     expected_value = 0
 
     # for card, card_prob in prob_cards.items():
-    #     new_player_total = int(init_player_total_str) + card
+        # new_player_total = int(init_player_total_str) + card
 
     #     if new_player_total > 21:
     #         # if player has 11 and recieves an ace he has a hand of 12
@@ -30,7 +30,7 @@ def calculate_ev(init_player_total_str, dealer_upcard_str):
     # expected_value_double *= 2
 
 
-    return expected_value
+    return '_'
 
 def main():
 
@@ -38,13 +38,12 @@ def main():
         for player_total in player_hands:
             player_index = player_hands.index(player_total)
             dealer_index = dealer_upcards.index(dealer_upcard)
-            gain_table[player_index][dealer_index] = calculate_ev(player_total, dealer_upcard)
+            gain_table[player_index][dealer_index] = calculate_ev_with_split_option(dealer_upcard, player_total)
 
     # Print the filled table with adjusted header
     print("        " + "\t".join(dealer_upcards))
     for hand, row in zip(player_hands, gain_table):
-        print(f"{hand}\t" + "\t".join(map(lambda x: f"{x:.4f}", row)))
-
+        print(f"{hand}\t" + "\t".join(row))
 
 if __name__ == "__main__":
     main()
