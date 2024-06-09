@@ -1,4 +1,4 @@
-from values import expected_gain_stay, expected_gain_hit_once
+from Values import expected_gain_stay, expected_gain_hit_once
 
 def find_thresholds():
     player_values = ['20', '19', '18', '17', '16', '15', '14', '13', '12', '11']
