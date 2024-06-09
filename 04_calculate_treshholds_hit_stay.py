@@ -1,4 +1,4 @@
-from values import expected_gain_dealer_upcard_player_value, expected_gain_dealer_upcard_player_value_single_hit
+from values import expected_gain_stay, expected_gain_hit_once
 
 def find_thresholds():
     player_values = ['20', '19', '18', '17', '16', '15', '14', '13', '12', '11']
@@ -7,8 +7,8 @@ def find_thresholds():
     for dealer_upcard in dealer_upcards:
         threshold = None
         for player_value in player_values:
-            stay_value = expected_gain_dealer_upcard_player_value[dealer_upcard][player_value if int(player_value) > 16 else '16']
-            hit_value = expected_gain_dealer_upcard_player_value_single_hit[dealer_upcard][player_value]
+            stay_value = expected_gain_stay[dealer_upcard][player_value if int(player_value) > 16 else '16']
+            hit_value = expected_gain_hit_once[dealer_upcard][player_value]
 
             if hit_value > stay_value:
                 threshold = player_value

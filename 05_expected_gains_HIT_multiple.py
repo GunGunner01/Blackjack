@@ -1,4 +1,4 @@
-from values import dealer_hand_probabilities, expected_gain_dealer_upcard_player_value
+from values import dealer_probs, expected_gain_stay
 
 # Aces will be counted always as 1, since we start with a hand value of 11.
 prob_cards = {
