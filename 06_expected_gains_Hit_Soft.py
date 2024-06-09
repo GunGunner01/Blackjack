@@ -1,4 +1,4 @@
-from values import expected_gain_optimal_HARD
+from values import expected_gain_optimal_HARD, expected_gain_stay
 
 # adittional Aces will be counted always as 1
 prob_cards = {
@@ -22,25 +22,34 @@ def get_ev_value_from_table_soft(dealer_upcard, player_total):
     return gain_table_SOFT[player_index][dealer_index]
 
 def calculate_ev(player_total_str, dealer_upcard_str):
-    expected_value = 0
+    expected_value_hit = 0
 
     for card, card_prob in prob_cards.items():
         new_player_total = int(player_total_str.rstrip('s')) + card
 
         if new_player_total == 21:
             # Check the expected gain in the table
-            expected_value += card_prob * expected_gain_optimal_HARD[dealer_upcard_str]['21']
+            expected_value_hit += card_prob * expected_gain_optimal_HARD[dealer_upcard_str]['21']
 
         elif new_player_total > 21:
             # We now have a "HARD" hand
             new_player_total -= 10 # subtract 10, since we now count the ace as 1.
-            expected_value += card_prob * expected_gain_optimal_HARD[dealer_upcard_str][str(new_player_total)]
+            expected_value_hit += card_prob * expected_gain_optimal_HARD[dealer_upcard_str][str(new_player_total)]
         else:
             # We still have a "SOFT" hand
-            expected_value += card_prob * get_ev_value_from_table_soft(dealer_upcard_str, str(new_player_total) + "s")
+            expected_value_hit += card_prob * get_ev_value_from_table_soft(dealer_upcard_str, str(new_player_total) + "s")
         pass
 
-    return expected_value
+
+    player_total_int = int(player_total_str.rstrip('s'))
+    if player_total_int <= 16:
+        expected_value_stay = expected_gain_stay[dealer_upcard_str]['16']
+    else:
+        expected_value_stay = expected_gain_stay[dealer_upcard_str][player_total_str.rstrip('s')]
+
+    if expected_value_stay >= expected_value_hit:
+        return expected_value_stay
+    return expected_value_hit
 
 
 
