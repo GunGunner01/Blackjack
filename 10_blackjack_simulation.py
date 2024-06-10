@@ -14,6 +14,9 @@ def draw_card(hand):
 
 # Function to calculate the total value of a hand
 def calculate_hand_value(hand):
+    if len(hand) == 2 and 'A' in hand and '10' in hand:
+        return 'Blackjack'
+
     value = 0
     ace_count = 0
 
@@ -28,7 +31,7 @@ def calculate_hand_value(hand):
         value -= 10
         ace_count -= 1
 
-    return value
+    return value if value <= 21 else 'Bust'
 
 
 # Function to evaluate wether a hand consists of a pair
@@ -49,7 +52,7 @@ def is_soft(hand):
 
 
 # Function to evaluate what action to take with pairs
-def get_pair_strategy(hand, dealer_upcard):
+def get_pair_strategy(dealer_upcard, hand):
     if not is_pair(hand):
         raise Exception(
             "get_pair_strategy() method should only be called with Pairs!")
@@ -58,21 +61,21 @@ def get_pair_strategy(hand, dealer_upcard):
 
 
 # Function to evaluate what action to take with soft hands
-def get_soft_strategy(hand, dealer_upcard):
+def get_soft_strategy(dealer_upcard, hand):
     if not is_soft(hand):
         raise Exception(
             "get_soft_strategy() method should only be called with soft hands!")
 
-    return SOFT_STRATEGY[dealer_upcard][str(calculate_hand_value(hand))]
+    return SOFT_STRATEGY[dealer_upcard][calculate_hand_value(hand)]
 
 
 # Function to evaluate what action to take with hard hands
-def get_hard_strategy(hand, dealer_upcard):
+def get_hard_strategy(dealer_upcard, hand):
     if is_soft(hand) or is_pair(hand):
         raise Exception(
             "get_hard_strategy() method should only be called with hard hands!")
 
-    return HARD_STRATEGY[dealer_upcard][str(calculate_hand_value(hand))]
+    return HARD_STRATEGY[dealer_upcard][calculate_hand_value(hand)]
 
 
 # --------------------------------------------------------------------------------------------------
@@ -81,40 +84,41 @@ def get_hard_strategy(hand, dealer_upcard):
 def simulate_dealer_hand(dealer_upcard):
     dealer_hand = [dealer_upcard]
 
-    while calculate_hand_value(dealer_hand) < 17:
+    while True:
+        hand_value = calculate_hand_value(dealer_hand)
+
+        if hand_value == 'Blackjack':
+            return 'Blackjack'
+        elif hand_value == 'Bust':
+            return 'Bust'
+        elif isinstance(hand_value, int) and hand_value >= 17:
+            return str(hand_value)
+
         draw_card(dealer_hand)
-
-    hand_value = calculate_hand_value(dealer_hand)
-
-    if hand_value == 21 and len(dealer_hand) == 2:
-        return 'Blackjack'
-    elif hand_value > 21:
-        return 'Bust'
-    else:
-        return str(hand_value)
 
 
 # Function to simulate a game of blackjack
-def play_one_game_of_blackjack():
+def play_one_game_of_blackjack(PREDEFINED_DEALER_RESULT, player_single_card):
     # Initialize hands
-    player_hand = []
+    player_hand = [player_single_card] if player_single_card else []
     dealer_hand = []
 
     # Draw initial two cards for player and dealer
     draw_card(player_hand)
-    draw_card(player_hand)
     draw_card(dealer_hand)
-
     dealer_upcard = dealer_hand[0]
+    if not player_single_card:
+        draw_card(player_hand)
 
     # Player's turn
+    is_action_split = False
     while True:
         if is_pair(player_hand):
-            action = get_pair_strategy(player_hand, dealer_upcard)
+            action = get_pair_strategy(dealer_upcard, player_hand)
         elif is_soft(player_hand):
-            action = get_soft_strategy(player_hand, dealer_upcard)
+            action = get_soft_strategy(dealer_upcard, player_hand)
         else:
-            action = get_hard_strategy(player_hand, dealer_upcard)
+            action = get_hard_strategy(dealer_upcard, player_hand)
 
         if action == 'S':  # Stand
             break
@@ -123,39 +127,39 @@ def play_one_game_of_blackjack():
         elif action == 'D':  # Double
             draw_card(player_hand)
             break
-        elif action == 'Split':
-            # TODO
-            # For simplicity, assume we don't handle split hands in this simulation
-            draw_card(player_hand)
+        elif action == 'S':  # Split
+            is_action_split = True
+            break
 
-        if calculate_hand_value(player_hand) > 21:
-            return 'Player Bust'
+        player_result = calculate_hand_value(player_hand)
+        if player_result == 'Bust':
+            return -1
 
     # Dealer's turn
-    dealer_result = simulate_dealer_hand(dealer_upcard)
+    if not PREDEFINED_DEALER_RESULT:
+        dealer_result = simulate_dealer_hand(dealer_upcard)
+    else:
+        dealer_result = PREDEFINED_DEALER_RESULT
+
+    if is_action_split:
+        return play_one_game_of_blackjack(dealer_result, player_hand[0]) + play_one_game_of_blackjack(dealer_result, player_hand[0])
 
     if dealer_result == 'Blackjack':
-        return 'Dealer Blackjack'
+        if player_result == 'Blackjack':
+            return 0
+        return -1
     elif dealer_result == 'Bust':
-        return 'Dealer Bust'
+        return 1
 
-    dealer_hand_value = int(dealer_result)
-    player_hand_value = calculate_hand_value(player_hand)
-
-    if player_hand_value > dealer_hand_value:
-        return 'Player Wins'
-    elif player_hand_value < dealer_hand_value:
-        return 'Dealer Wins'
+    if int(player_result) > int(dealer_result):
+        return 1
+    elif int(player_hand) < int(dealer_hand):
+        return 1
     else:
-        return 'Push'
-
-
-def play_blackjack_after_split(player_start_card, dealer_upcard):
-    player_hand_1 = [player_start_card]
-    player_hand_2 = [player_start_card]
+        return 0
 
 
 if __name__ == "__main__":
-    # result = play_one_game_of_blackjack()
+    result = play_one_game_of_blackjack(None, None)
     # print(result)
     pass
