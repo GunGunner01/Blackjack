@@ -43,10 +43,11 @@ def is_pair(hand):
 
 # Function to evaluate wether a hand is a soft hand
 def is_soft(hand):
-    if 'A' in hand:
-        # Temporarily treat Ace as 1 instead of 11 and check the value
-        temp_value = sum(11 if card == 'A' else int(card) for card in hand)
-        # A hand is "soft" if the temporary value (with Ace as 11) is <= 21 and there's an Ace
+    ace_count = hand.count('A')
+    if ace_count > 0:
+        # Temporarily treat Ace as 1 instead of 11 and check the value, one ace is counted as 11
+        temp_value = sum(1 if card == 'A' else int(card) for card in hand) + 10
+        # A hand is "soft" if the temporary value (with one Ace as 11) is <= 21 and there's an Ace
         return temp_value <= 21
     return False
 
@@ -66,7 +67,7 @@ def get_soft_strategy(dealer_upcard, hand):
         raise Exception(
             "get_soft_strategy() method should only be called with soft hands!")
 
-    return SOFT_STRATEGY[dealer_upcard][calculate_hand_value(hand)]
+    return SOFT_STRATEGY[dealer_upcard][str(calculate_hand_value(hand))]
 
 
 # Function to evaluate what action to take with hard hands
@@ -75,7 +76,7 @@ def get_hard_strategy(dealer_upcard, hand):
         raise Exception(
             "get_hard_strategy() method should only be called with hard hands!")
 
-    return HARD_STRATEGY[dealer_upcard][calculate_hand_value(hand)]
+    return HARD_STRATEGY[dealer_upcard][str(calculate_hand_value(hand))]
 
 
 # --------------------------------------------------------------------------------------------------
@@ -111,55 +112,93 @@ def play_one_game_of_blackjack(PREDEFINED_DEALER_RESULT, player_single_card):
         draw_card(player_hand)
 
     # Player's turn
-    is_action_split = False
-    while True:
+    player_action = None
+    # almost a while true loop
+    while calculate_hand_value(player_hand) != 'Blackjack':
         if is_pair(player_hand):
-            action = get_pair_strategy(dealer_upcard, player_hand)
+            player_action = get_pair_strategy(dealer_upcard, player_hand)
         elif is_soft(player_hand):
-            action = get_soft_strategy(dealer_upcard, player_hand)
+            player_action = get_soft_strategy(dealer_upcard, player_hand)
         else:
-            action = get_hard_strategy(dealer_upcard, player_hand)
+            player_action = get_hard_strategy(dealer_upcard, player_hand)
 
-        if action == 'S':  # Stand
+        if player_action == 'S':  # Stand
             break
-        elif action == 'H':  # Hit
+        elif player_action == 'H':  # Hit
             draw_card(player_hand)
-        elif action == 'D':  # Double
+        elif player_action == 'D':  # Double
             draw_card(player_hand)
             break
-        elif action == 'S':  # Split
-            is_action_split = True
+        elif player_action == 'P':  # Split
             break
 
-        player_result = calculate_hand_value(player_hand)
-        if player_result == 'Bust':
+        if calculate_hand_value(player_hand) == 'Bust':
+            # print("BUST")
+            # print(f"dealer upcard: {dealer_upcard}")
+            # print(player_hand)
+            # print("-1")
             return -1
 
+    player_result = calculate_hand_value(player_hand)
     # Dealer's turn
     if not PREDEFINED_DEALER_RESULT:
         dealer_result = simulate_dealer_hand(dealer_upcard)
     else:
         dealer_result = PREDEFINED_DEALER_RESULT
 
-    if is_action_split:
+    if player_action == 'P':  # Split
+        print("----SPLIT----")
+        print(player_hand)
         return play_one_game_of_blackjack(dealer_result, player_hand[0]) + play_one_game_of_blackjack(dealer_result, player_hand[0])
 
     if dealer_result == 'Blackjack':
         if player_result == 'Blackjack':
+            # print(
+            #     f"dealer {dealer_hand}    player {player_hand}  Both Blackjack")
             return 0
+        # print(f"player {player_hand}")
+        # print(f"dealer {dealer_result}")
+        # print(f"dealer {player_hand}")
+        # print("-1")
         return -1
     elif dealer_result == 'Bust':
+        # print(f"player {player_hand}")
+        # print(f"dealer {dealer_result}")
+        # print(f"dealer {dealer_hand}")
+        # print("+1")
         return 1
 
+    if player_result == 'Blackjack':
+        # print("Blackjack")
+        # print(f"player {player_hand}")
+        # print("+1.5")
+        return 1.5
+
     if int(player_result) > int(dealer_result):
-        return 1
-    elif int(player_hand) < int(dealer_hand):
-        return 1
+        # print(f"player {player_hand}")
+        # print(f"dealer {dealer_result}")
+        # print(f"dealer {dealer_hand}")
+        # print("+2" if player_action == 'D' else "+1")
+        return 2 if player_action == 'D' else 1
+    elif int(player_result) < int(dealer_result):
+        # print(f"player {player_hand}")
+        # print(f"dealer {dealer_result}")
+        # print(f"dealer {dealer_hand}")
+        # print("-2" if player_action == 'D' else "-1")
+        return -2 if player_action == 'D' else -1
     else:
+        # print("STANDOFF")
+        # print(f"player {player_hand}")
+        # print(f"dealer {dealer_result}")
+        # print(f"dealer {dealer_hand}")
+        # print("0")
         return 0
 
 
 if __name__ == "__main__":
-    result = play_one_game_of_blackjack(None, None)
-    # print(result)
+    money = 0
+    for i in range(1000):
+        # print("-----------------------------------------------------------------------------------------")
+        money += play_one_game_of_blackjack(None, None)
+    print(money)
     pass
