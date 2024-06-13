@@ -1,5 +1,3 @@
-from Values import dealer_probs, expected_gain_stay
-
 # Aces will be counted always as 1, since we start with a hand value of 11.
 prob_cards = {
     2: 1/13, 3: 1/13, 4: 1/13, 5: 1/13, 6: 1/13, 7: 1/13, 8: 1/13, 9: 1/13, 10: 4/13, 1: 1/13
@@ -9,7 +7,6 @@ prob_cards = {
 player_hands = ['21', '20', '19', '18', '17', '16', '15', '14', '13', '12', '11']
 dealer_upcards = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'A']
 
-# fmt: off
 gain_table = [
     #      2        3        4        5        6        7        8        9       10        A
     [ 0.8818,  0.8852,	0.8889,	 0.8917,  0.9031,  0.9260,	0.9304,	 0.9393,  0.8119,  0.3309], #21
@@ -26,6 +23,17 @@ gain_table = [
 ]
 
 def get_ev_value_from_table(dealer_upcard, player_total):
+    """
+    Retrieves the expected value (EV) from the gain table based on the dealer's upcard and the player's total.
+
+    Args:
+        dealer_upcard (str): The dealer's upcard.
+        player_total (str): The player's hand total.
+
+    Returns:
+        float: The expected value from the gain table.
+    """
+
     # Mapping dealer_upcard and player_total to the indices in gain_table
     dealer_upcard_to_index = {'2': 0, '3': 1, '4': 2, '5': 3, '6': 4, '7': 5, '8': 6, '9': 7, '10': 8, 'A': 9}
     player_total_to_index = {'21': 0, '20': 1, '19': 2, '18': 3, '17': 4, '16': 5, '15': 6, '14': 7, '13': 8, '12': 9, '11': 10}
@@ -38,6 +46,16 @@ def get_ev_value_from_table(dealer_upcard, player_total):
 
 
 def calculate_ev(player_total_str, dealer_upcard_str):
+    """
+    Calculates the expected value (EV) for the player if they choose to hit (recursive).
+
+    Args:
+        player_total_str (str): The total value of the player's hand as a string.
+        dealer_upcard_str (str): The dealer's upcard as a string.
+
+    Returns:
+        float: The expected value of hitting based on the probabilities of drawing each card and the EV from the gain table.
+    """
     expected_value_hit = 0
 
     for card, card_prob in prob_cards.items():
@@ -52,6 +70,13 @@ def calculate_ev(player_total_str, dealer_upcard_str):
 
 
 def main():
+    """
+    Fills the gain table with the expected values of hitting for player hands and dealer upcards where the initial EV is zero.
+    Prints the filled gain table.
+
+    The table header consists of dealer upcards, and each row represents a player hand.
+    The calculated expected value of hitting is displayed in a tabular format.
+    """
 
     for dealer_upcard in dealer_upcards:
         for player_total in player_hands:
