@@ -99,14 +99,16 @@ def simulate_dealer_hand(dealer_upcard):
 
 
 # Function to simulate a game of blackjack
-def play_one_game_of_blackjack(PREDEFINED_DEALER_RESULT, player_single_card):
+def play_one_game_of_blackjack(PREDEFINED_DEALER_RESULT, player_single_card, predefined_dealer_upcard=None):
     # Initialize hands
     player_hand = [player_single_card] if player_single_card else []
-    dealer_hand = []
+    # After a split both hands play against the same dealer upcard
+    dealer_hand = [predefined_dealer_upcard] if predefined_dealer_upcard else []
 
     # Draw initial two cards for player and dealer
     draw_card(player_hand)
-    draw_card(dealer_hand)
+    if not predefined_dealer_upcard:
+        draw_card(dealer_hand)
     dealer_upcard = dealer_hand[0]
     if not player_single_card:
         draw_card(player_hand)
@@ -149,7 +151,7 @@ def play_one_game_of_blackjack(PREDEFINED_DEALER_RESULT, player_single_card):
     if player_action == 'P':  # Split
         print("----SPLIT----")
         print(player_hand)
-        return play_one_game_of_blackjack(dealer_result, player_hand[0]) + play_one_game_of_blackjack(dealer_result, player_hand[0])
+        return play_one_game_of_blackjack(dealer_result, player_hand[0], dealer_upcard) + play_one_game_of_blackjack(dealer_result, player_hand[0], dealer_upcard)
 
     if dealer_result == 'Blackjack':
         if player_result == 'Blackjack':
@@ -165,8 +167,10 @@ def play_one_game_of_blackjack(PREDEFINED_DEALER_RESULT, player_single_card):
         # print(f"player {player_hand}")
         # print(f"dealer {dealer_result}")
         # print(f"dealer {dealer_hand}")
-        # print("+1")
-        return 1
+        # print("+1.5 / +2 / +1")
+        if player_result == 'Blackjack':
+            return 1.5
+        return 2 if player_action == 'D' else 1
 
     if player_result == 'Blackjack':
         # print("Blackjack")

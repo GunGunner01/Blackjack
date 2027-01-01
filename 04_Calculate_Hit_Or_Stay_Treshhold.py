@@ -1,4 +1,4 @@
-from Values import expected_gain_stay, expected_gain_hit_once
+from values import expected_gain_stay, expected_gain_hit_once
 
 player_values = ['20', '19', '18', '17', '16', '15', '14', '13', '12', '11']
 dealer_upcards = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'A']
