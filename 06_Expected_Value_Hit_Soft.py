@@ -1,4 +1,4 @@
-from Values import expected_gain_optimal_HARD, expected_gain_stay
+from values import expected_gain_optimal_HARD, expected_gain_stay
 
 # adittional Aces will be counted always as 1
 prob_cards = {

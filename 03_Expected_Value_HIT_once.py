@@ -1,4 +1,4 @@
-from Values import dealer_probs
+from values import dealer_probs
 
 # Aces will be counted always as 1, since we start with a hand value of 11.
 prob_cards = {

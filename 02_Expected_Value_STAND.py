@@ -1,4 +1,4 @@
-from Values import dealer_probs
+from values import dealer_probs
 
 
 def calculate_profit(player_hand, dealer_card):
